@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening Agent Assist</title>
+</head>
+<body style="font-family:Arial,sans-serif;padding:24px">
+<p id="msg">Opening Agent Assist...</p>
+<button id="btn" style="display:none;padding:10px 16px;font-size:16px">Open Agent Assist</button>
+<script>
+const AA_URL = 'https://agentassist.five9.net/';
+const AA_NAME = 'agentAssistWin';   // same name every call = same tab
+function launch(){
+  const w = window.open(AA_URL, AA_NAME);
+  if (w) { setTimeout(() => window.close(), 300); return true; }
+  return false;
+}
+if (!launch()) {
+  // Popup was blocked: show a button (a click counts as permission)
+  document.getElementById('msg').textContent =
+    'Your browser blocked Agent Assist from opening. Click the button.';
+  const b = document.getElementById('btn');
+  b.style.display = 'inline-block';
+  b.onclick = () => { if (launch()) window.close(); };
+}
+</script>
+</body>
+</html>
