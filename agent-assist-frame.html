@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five9 Agent Assist</title>
+<style>
+  html, body { margin:0; height:100%; }
+  iframe { border:0; width:100vw; height:100vh; display:block; }
+  #note { font-family:Arial,sans-serif; padding:24px; }
+</style>
+</head>
+<body>
+<div id="note">Starting...</div>
+<script>
+const AA_URL = 'https://agentassist.five9.net/';
+const bc = new BroadcastChannel('aa-frame-launcher');
+const id = Math.random().toString(36).slice(2);
+const note = document.getElementById('note');
+let isHub = false, answered = false;
+
+function becomeHub(){
+  isHub = true;
+  document.title = 'Five9 Agent Assist';
+  note.remove();
+  const f = document.createElement('iframe');
+  f.src = AA_URL;
+  f.allow = 'clipboard-read; clipboard-write; microphone; autoplay';
+  document.body.appendChild(f);
+}
+
+bc.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'ping' && isHub) bc.postMessage({ type: 'hub-here', to: m.from });
+  if (m.type === 'hub-here' && m.to === id) {
+    answered = true;
+    note.textContent = 'Agent Assist is already open. You can close this tab.';
+    setTimeout(() => window.close(), 300);
+  }
+};
+
+bc.postMessage({ type: 'ping', from: id });
+
+setTimeout(() => { if (!answered) becomeHub(); }, 400);
+</script>
+</body>
+</html>
