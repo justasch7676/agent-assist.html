@@ -9,6 +9,8 @@
 <button id="btn" style="display:none;padding:10px 16px;font-size:16px">Open Agent Assist</button>
 <script>
 const AA_URL = 'https://agentassist.five9.net/';
+const RELOAD_EXISTING = false;   // false = no reload (no "Leave site?" prompt). true = reload Agent Assist each call.
+
 const bc = new BroadcastChannel('aa-launcher');
 const id = Math.random().toString(36).slice(2);
 const msg = document.getElementById('msg');
@@ -16,7 +18,11 @@ const btn = document.getElementById('btn');
 let aaWin = null, isHub = false, answered = false;
 
 function reloadAA(){
-  if (aaWin && !aaWin.closed) { aaWin.location.href = AA_URL; return; }
+  if (aaWin && !aaWin.closed) {
+    if (RELOAD_EXISTING) aaWin.location.href = AA_URL;
+    else aaWin.focus();
+    return;
+  }
   aaWin = window.open(AA_URL, 'agentAssistWin');
   if (!aaWin) {
     msg.textContent = 'Pop-up blocked. Click the button to open Agent Assist.';
@@ -32,7 +38,7 @@ bc.onmessage = (e) => {
   if (m.type === 'hub-here' && m.to === id) {
     answered = true;
     bc.postMessage({ type: 'reload' });
-    msg.textContent = 'Agent Assist refreshed.';
+    msg.textContent = 'Agent Assist is already open.';
     setTimeout(() => window.close(), 300);
   }
 };
@@ -43,7 +49,7 @@ setTimeout(() => {
   if (answered) return;
   isHub = true;
   document.title = 'Agent Assist Launcher (leave open)';
-  msg.textContent = 'Leave this tab open. It refreshes Agent Assist on each call.';
+  msg.textContent = 'Leave this tab open. It keeps Agent Assist to a single tab.';
   reloadAA();
 }, 400);
 </script>
